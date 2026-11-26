@@ -1,0 +1,92 @@
+.pf {
+  --pf-bg: #ffffff;
+  --pf-text: #1f2937;
+  --pf-muted: #6b7280;
+  --pf-border: #d1d5db;
+  --pf-accent: #4f8cff;
+  --pf-danger: #dc2626;
+
+  max-width: 640px;
+  margin: 1rem 0;
+  padding: 1.5rem;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pf {
+    --pf-bg: #1e1e24;
+    --pf-text: #e5e7eb;
+    --pf-muted: #9ca3af;
+    --pf-border: #3f3f46;
+  }
+}
+
+.pf-title { margin: 0 0 1rem; font-size: 1.4rem; }
+.pf-subtitle { margin: 1.5rem 0 0.5rem; font-size: 1rem; color: var(--pf-muted); }
+
+.pf-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+.pf-field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 180px; }
+.pf-field-small { flex: 0 0 140px; min-width: 120px; }
+
+.pf label { font-size: 0.85rem; font-weight: 600; }
+
+.pf input,
+.pf select {
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+}
+
+.pf input:focus,
+.pf select:focus {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 1px;
+}
+
+.pf-btn {
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pf-btn-primary { background: var(--pf-accent); color: #fff; }
+.pf-btn-primary:hover { filter: brightness(1.1); }
+
+.pf-btn-danger {
+  padding: 0.3rem 0.7rem;
+  background: transparent;
+  color: var(--pf-danger);
+  border-color: var(--pf-danger);
+}
+.pf-btn-danger:hover { background: var(--pf-danger); color: #fff; }
+
+.pf-btn-ghost {
+  margin-top: 1rem;
+  background: transparent;
+  color: var(--pf-muted);
+  border-color: var(--pf-border);
+}
+.pf-btn-ghost:hover { color: var(--pf-text); }
+
+.pf-error { margin: 0.5rem 0 0; color: var(--pf-danger); font-size: 0.9rem; }
+.pf-empty { margin: 0; color: var(--pf-muted); font-style: italic; }
+
+.pf-table { width: 100%; border-collapse: collapse; }
+.pf-table th,
+.pf-table td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--pf-border);
+}
+.pf-table th { font-size: 0.8rem; text-transform: uppercase; color: var(--pf-muted); }
