@@ -1,60 +1,117 @@
-# CPU Simulator
+# OSmosis — CPU Scheduling Simulator
 
-CPU Simulator models one CPU, integer time ticks, and a single uninterrupted CPU burst per process. Enter arrival and burst times to see the First Come, First Served (FCFS) timeline and metrics. SJF, SRTF, and Round Robin are temporarily disabled. The simulation assumes zero context-switch overhead.
+A web app that shows how an operating system schedules processes. Add 1 to 10 processes with their arrival time, burst time and priority, pick an algorithm, and press **Run**. The simulator draws the Gantt chart (including Idle blocks) and fills in a results table and averages rounded to 2 decimal places.
+
+![FCFS run on the sample input: Gantt chart, results table, averages and algorithm comparison](docs/simulator.png)
+
+## Algorithms
+
+| Algorithm | Type | Status |
+| --- | --- | --- |
+| First-Come, First-Served (FCFS) | Non-preemptive | Required |
+| Shortest Job First (SJF) | Non-preemptive | Required |
+| Shortest Remaining Time First (SRTF) | Preemptive | Required |
+| Priority | Non-preemptive | Required |
+| Round Robin (user-set time quantum) | Preemptive | Bonus |
+| Priority | Preemptive | Bonus |
+| Highest Response Ratio Next (HRRN) | Non-preemptive | Bonus |
+| Longest Job First (LJF) | Non-preemptive | Bonus |
+| Longest Remaining Time First (LRTF) | Preemptive | Bonus |
+
+Bonus features: side-by-side comparison of all algorithms, step-by-step Gantt chart playback, CSV and Print/PDF export, a response time column and average, and GitHub Pages deployment.
+
+## Scheduling conventions
+
+These match the conventions in the course answer key.
+
+- Time starts at 0 and moves in whole units.
+- A lower priority number means a higher priority.
+- Ties go to the earlier arrival time, then to the lower process number (P2 before P10).
+- In preemptive algorithms, the running process keeps the CPU on a tie. Another process takes over only if it is strictly better.
+- If no process has arrived, the CPU is idle and the Gantt chart shows an **Idle** block.
+- Round Robin: a process that arrives during a quantum, or exactly when it ends, joins the ready queue before the preempted process.
+
+Formulas: Turnaround = Completion − Arrival · Waiting = Turnaround − Burst · Response = First run − Arrival. Each average is the sum divided by the number of processes, rounded to 2 decimal places.
 
 ## Run the simulator
 
-In the downloadable ZIP, extract the files and open **CPU-Simulator.html** in a browser. The standalone version works offline.
+**No setup:** open `CPU-Simulator.html` (from `dist/` after a build, or from the release download) in any modern browser. It is a single file and works offline.
 
-For development, use Node.js 24 and run these commands from the project folder.
+**Online:** every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. One-time setup: in the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+**Development** (requires Node.js 24):
 
 ```sh
-npm ci
-npm run dev
+npm ci        # install dependencies
+npm run dev   # start the dev server, then open the printed local address
 ```
 
-Open the local address printed by Vite. Use **Load example** to run four processes in arrival order. P1 runs from tick 0 to 8, P2 from 8 to 12, P3 from 12 to 21, and P4 from 21 to 26. The average waiting time is **8.75 ticks**.
+## User guide
 
-![FCFS example showing the process queue, execution timeline and per-process metrics](docs/simulator.png)
+1. Add processes with the form on the left. Type the **Arrival time** (0 or more) and **Burst time** (1 or more), then press **+ Add process** or Enter. The process joins the **Process queue** on the right as P1, P2, and so on. **Priority** (1 or more) is optional except for the priority algorithms. **Load sample** fills in the example from the project instructions.
+2. Change a process with **Edit** (the form switches to **Save changes**) or remove it with **×**. Processes after a removed one move up one number. **Number of processes** (1–10) always matches the queue. Typing a larger number adds blank rows to fill in with **Edit**; typing a smaller one removes rows from the end.
+3. Choose an algorithm. For Round Robin, also enter a **Time quantum**.
+4. Press **Run**. If any input is invalid, the field or queue cell turns red and a message says what to fix. Nothing runs until every input is valid.
+5. Read the results:
+   - **Gantt chart:** each block shows the process and its start and end times. Below the chart, the sequence is written out as `P1 (0 to 5) → P2 (5 to 8) → …`. Use **Play**, **Step**, **Back** and **Show all** to walk through the schedule one block at a time.
+   - **Results:** arrival, burst, completion, turnaround, waiting and response time for each process, followed by the averages with the full calculation.
+   - **Compare algorithms:** the same input run through every algorithm, with averages and a small Gantt chart for each. **Show** switches the main view to that algorithm.
+6. **Export CSV** downloads the chart and table. **Print / PDF** opens the print dialog.
+7. **Reset** clears every input and result.
 
-## Work with a schedule
-
-- Press Enter in an arrival or burst field to add a process. Use **Edit** to update a row while keeping its ID.
-- Adding, editing, or removing a process recalculates FCFS immediately.
-- Long charts use 32-tick windows with horizontal scrolling. Use **Previous** and **Next** to move between windows. Each bar shows its process ID. An italic Idle label marks time when the CPU has no ready process.
-- **Load example** replaces the current queue. **Clear all** empties it. Workloads live in the current browser tab and reset on refresh.
-
-## Dispatch rules
-
-FCFS runs jobs to completion in arrival order. Jobs arriving together run in numeric process ID order. Intervals include their start tick and exclude their end tick.
-
-The engine skips straight to the next scheduling decision when intervening ticks would produce the same result. Time values and completion times must fit in JavaScript's safe integer range. A schedule with more than 100,000 separate timeline segments reports an inline error.
-
-## Interpret the metrics
-
-| Metric | Calculation |
-|---|---|
-| Completion | Tick at which the process finishes |
-| Turnaround | Completion minus arrival |
-| Waiting | Turnaround minus burst |
-| Response | First CPU tick minus arrival |
+![Validation errors highlighted in the process queue](docs/validation.png)
 
 ## Verify and build
 
 ```sh
-npm test -- --run
-npm run lint
-npm run build
+npm test -- --run   # Vitest: every algorithm, tie-breakers, idle gaps, 10 processes, validation
+npm run lint        # oxlint
+npm run build       # type-check, build to dist/, and create dist/CPU-Simulator.html
 ```
 
-Vitest covers FCFS scheduling, disabled algorithm requests, numeric ID ties, idle intervals, input validation, and CPU-time conservation. The GitHub Actions workflow runs tests, lint, and a production build for pushes and pull requests.
-
-The production build writes the web app to `dist/` and the single-file version to `dist/CPU-Simulator.html`. Use `npm run preview` to serve the production web app locally.
+GitHub Actions runs the tests, lint and build on every push and pull request.
 
 ## Source layout
 
-- `src/scheduler/` contains the pure TypeScript scheduling engine, metrics, and tests.
-- `src/components/` contains the editable queue, execution timeline, and result tables.
-- `src/App.tsx` connects the inputs and calculated schedules.
-- `scripts/standalone.mjs` packages the production assets for offline use.
+| Path | Contents |
+| --- | --- |
+| `src/scheduler/types.ts` | `Process`, `Segment`, `Metrics` and `Result` types |
+| `src/scheduler/algorithms.ts` | Algorithm catalog: names, preemptive flag, which inputs each one needs |
+| `src/scheduler/simulate.ts` | Scheduling engine. `runWithRule` handles every selection-based algorithm, `runRoundRobin` handles RR, and `simulate` computes metrics and averages |
+| `src/scheduler/validate.ts` | Converts form text into processes and produces the error messages |
+| `src/scheduler/simulate.test.ts` | Hand-computed test cases |
+| `src/components/ProcessInput.tsx` | Input screen: add/edit form, process queue, Run and Reset |
+| `src/components/GanttChart.tsx` | Gantt chart with step-by-step playback |
+| `src/components/ResultsTable.tsx` | Results table and averages |
+| `src/components/Comparison.tsx` | Side-by-side comparison |
+| `src/components/exportCsv.ts` | CSV export |
+| `src/App.tsx` | App state; connects the input screen to the engine |
+| `scripts/standalone.mjs` | Packages the build into a single offline HTML file |
 
+### How the engine works
+
+Each non-Round-Robin algorithm is a **selection rule**: a score for every ready process, where the lowest score runs. FCFS scores by arrival, SJF by burst, SRTF by remaining time, Priority by priority number, HRRN by −(waiting + burst) / burst, and LJF/LRTF by −burst / −remaining. `runWithRule` does the rest:
+
+- When no process has arrived, it adds an Idle block up to the next arrival.
+- It picks the lowest score. Ties go to the earlier arrival, then the lower process number (`tieBreak`).
+- A **non-preemptive** rule runs the chosen process to completion.
+- A **preemptive** rule runs one time unit at a time and checks again. The running process stays unless another one scores strictly lower.
+
+Adjacent blocks for the same process are merged into a single Gantt segment.
+
+## Team
+
+| Member | Role |
+| --- | --- |
+| Gudmalin | Backend — core data structures, SJF |
+| Seno | Frontend — Gantt chart, CSS |
+| Mates | Group lead — Gantt chart, results table |
+| Loquellano | Backend — FCFS, Round Robin, Preemptive Priority, side-by-side comparison |
+| Costiniano | Preemptive logic & QA — user guide, testing |
+| Sagarino | Frontend — SRTF |
+
+**Tech stack:** React and TypeScript (UI), TypeScript (scheduling logic), Vite and Vitest (build and tests), Git and GitHub (version control).
+
+## Credits
+
+Built with [React](https://react.dev), [Vite](https://vite.dev), [Vitest](https://vitest.dev) and [oxlint](https://oxc.rs). The scheduling logic is the group's own work. No external scheduling libraries or templates were used.
