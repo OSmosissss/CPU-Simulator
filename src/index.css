@@ -3,6 +3,6 @@ body { margin: 0; font-family: "Inter", "Segoe UI", sans-serif; -webkit-font-smo
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
-:focus-visible { outline: 3px solid #3785dc; outline-offset: 3px; }
+:focus-visible { outline: 3px solid #22a7c4; outline-offset: 3px; }
 h1, h2, h3, p { margin: 0; }
 
