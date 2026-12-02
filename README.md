@@ -2,6 +2,8 @@
 
 A web app that shows how an operating system schedules processes. Add 1 to 10 processes with their arrival time, burst time and priority, pick an algorithm, and press **Run**. The simulator draws the Gantt chart (including Idle blocks) and fills in a results table and averages rounded to 2 decimal places.
 
+**Live demo:** https://osmosissss.github.io/CPU-Simulator/
+
 ![FCFS run on the sample input: Gantt chart, results table, averages and algorithm comparison](docs/simulator.png)
 
 ## Algorithms
@@ -37,7 +39,7 @@ Formulas: Turnaround = Completion − Arrival · Waiting = Turnaround − Burst 
 
 **No setup:** open `CPU-Simulator.html` (from `dist/` after a build, or from the release download) in any modern browser. It is a single file and works offline.
 
-**Online:** every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. One-time setup: in the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+**Online:** open https://osmosissss.github.io/CPU-Simulator/. Every push to `main` redeploys it through `.github/workflows/deploy.yml`.
 
 **Development** (requires Node.js 24):
 
