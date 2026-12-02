@@ -82,7 +82,7 @@ The sample input from the instructions (P1 0/5/2, P2 1/3/1, P3 2/1/3) under each
 ## Verify and build
 
 ```sh
-npm test -- --run   # Vitest: every algorithm, tie-breakers, idle gaps, 10 processes, validation
+npm test -- --run   # Vitest: every algorithm, tie-breakers, idle gaps, 10 processes, validation, randomized cross-check
 npm run lint        # oxlint
 npm run build       # type-check, build to dist/, and create dist/CPU-Simulator.html
 ```
@@ -98,6 +98,7 @@ GitHub Actions runs the tests, lint and build on every push and pull request.
 | `src/scheduler/simulate.ts` | Scheduling engine. `runWithRule` handles every selection-based algorithm, `runRoundRobin` handles RR, and `simulate` computes metrics and averages |
 | `src/scheduler/validate.ts` | Converts form text into processes and produces the error messages |
 | `src/scheduler/simulate.test.ts` | Hand-computed test cases |
+| `src/scheduler/reference.test.ts` | Randomized cross-check: 2,000 random inputs per algorithm compared against a separate one-unit-at-a-time reference scheduler |
 | `src/components/ProcessInput.tsx` | Input screen: add/edit form, process queue, Run and Reset |
 | `src/components/GanttChart.tsx` | Gantt chart with step-by-step playback |
 | `src/components/ResultsTable.tsx` | Results table and averages |
