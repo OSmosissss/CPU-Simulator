@@ -11,7 +11,7 @@
   --r: 20px; --r-sm: 12px;
   --membrane: radial-gradient(circle, var(--aqua) 1.6px, transparent 2px) 0 50% / 10px 6px repeat-x;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  position: relative; isolation: isolate; color: var(--ink); min-height: 100vh; font-size: 15px; line-height: 1.5;
+  position: relative; isolation: isolate; display: flow-root; color: var(--ink); min-height: 100vh; font-size: 15px; line-height: 1.5;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   background: linear-gradient(160deg, #d9f0f5 0%, #eaf6f9 45%, #fdf1ec 100%) fixed;
 }
@@ -22,6 +22,7 @@
 .app::after { width: 44vw; height: 44vw; max-width: 560px; max-height: 560px; right: -10vw; bottom: -6vh;
   background: radial-gradient(circle, rgba(255, 159, 134, .45), transparent 68%); animation: drift 32s ease-in-out infinite alternate-reverse; }
 @keyframes drift { to { transform: translate(6vw, -5vh) scale(1.15); } }
+html, body { background: #eaf6f9; }
 .frame { max-width: 1080px; width: calc(100% - 48px); margin: 0 auto; }
 
 /* Header: floating glass bar */
