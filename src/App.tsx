@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Algo, Process, Result } from './scheduler/types';
 import { ALGORITHMS, algorithmInfo } from './scheduler/algorithms';
 import { simulate } from './scheduler/simulate';
@@ -47,24 +47,35 @@ export default function App() {
   const [stale, setStale] = useState(false);
   const [runId, setRunId] = useState(0);
   const [touring, setTouring] = useState(false);
+  // Rows cut off by lowering the Number of processes box, kept so raising it again brings them back.
+  const trimmed = useRef<RowInput[]>([]);
 
   const changed = () => { if (run) setStale(true); };
 
   /** Replaces the queue and keeps the Number of processes box in sync with it. */
   function updateRows(next: RowInput[]) {
+    trimmed.current = []; // an edit to the queue itself makes the cut-off rows out of date
     setRows(next);
     setCount(String(next.length));
     setErrors([]);
     changed();
   }
 
-  /** Typing a count grows the queue with blank rows (fill them in with Edit) or removes rows from the end. */
+  /**
+   * Typing a count removes rows from the end or grows the queue. Removed rows are kept aside and come back
+   * first when the count goes up again, so typing "10" over "3" (which passes through "1") keeps P2 and P3.
+   * Any rows still missing are added blank (fill them in with Edit).
+   */
   function changeCount(value: string) {
     setCount(value);
     setErrors(errors.filter(e => e.field !== 'count'));
     const n = Number(value.trim());
-    if (value.trim() !== '' && Number.isInteger(n) && n >= 1 && n <= MAX_PROCESSES) {
-      setRows(n <= rows.length ? rows.slice(0, n) : [...rows, ...Array.from({ length: n - rows.length }, emptyRow)]);
+    if (value.trim() !== '' && Number.isInteger(n) && n >= 1 && n <= MAX_PROCESSES && n !== rows.length) {
+      const all = [...rows, ...trimmed.current];
+      const next = all.slice(0, n);
+      while (next.length < n) next.push(emptyRow());
+      trimmed.current = all.slice(n);
+      setRows(next);
       changed();
     }
   }
@@ -96,6 +107,7 @@ export default function App() {
   }
 
   function reset() {
+    trimmed.current = [];
     setRows([]);
     setCount('0');
     setErrors([]);

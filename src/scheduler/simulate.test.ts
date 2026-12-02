@@ -146,6 +146,11 @@ describe('input validation', () => {
     for (const count of ['0', '11', '', 'x'])
       expect(validateInput(count, [], 'FCFS', '2').errors[0].field).toBe('count');
   });
+  it('only says "No processes yet" when the queue really is empty', () => {
+    expect(validateInput('0', [], 'FCFS', '2').errors[0].message).toMatch('No processes yet');
+    const queued = [{ arrival: '0', burst: '5', priority: '' }];
+    expect(validateInput('0', queued, 'FCFS', '2').errors[0].message).toMatch('cannot be 0');
+  });
   it('reports every bad cell and builds processes from good input', () => {
     const rows = [{ arrival: '0', burst: '0', priority: '' }, { arrival: '-1', burst: 'x', priority: '' }, emptyRow()];
     expect(validateInput('2', rows, 'FCFS', '2').errors.map(e => [e.row, e.field]))
