@@ -8,6 +8,7 @@ import GanttChart from './components/GanttChart';
 import ResultsTable from './components/ResultsTable';
 import Comparison, { type Outcomes } from './components/Comparison';
 import { download, resultsToCsv } from './components/exportCsv';
+import Tour, { type TourStep } from './components/Tour';
 import './App.css';
 
 /** Sample input from the project instructions. */
@@ -44,6 +45,7 @@ export default function App() {
   const [run, setRun] = useState<Run | null>(null);
   const [stale, setStale] = useState(false);
   const [runId, setRunId] = useState(0);
+  const [touring, setTouring] = useState(false);
 
   const changed = () => { if (run) setStale(true); };
 
@@ -77,7 +79,7 @@ export default function App() {
     changed();
   }
 
-  function runSimulation(selected = algo) {
+  function runSimulation(selected = algo, scroll = true) {
     const { processes, errors: found } = validateInput(count, rows, selected, quantum);
     setErrors(found);
     if (found.length) {
@@ -89,7 +91,7 @@ export default function App() {
     setRun({ algo: selected, quantum: q, processes, outcomes: runAll(processes, q) });
     setStale(false);
     setRunId(id => id + 1);
-    requestAnimationFrame(() => document.getElementById('output')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (scroll) requestAnimationFrame(() => document.getElementById('output')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   function reset() {
@@ -113,6 +115,34 @@ export default function App() {
     setRunId(id => id + 1);
   }
 
+  /** The "How to use" demo: it loads the sample, runs FCFS and points at each part of the page. */
+  const tourSteps: TourStep[] = [
+    { title: 'Welcome to the CPU Scheduling Simulator',
+      body: <p>This demo walks you through one complete run using the sample from the project instructions. It replaces the processes in your queue. Use <b>Next</b> or the arrow keys, and <b>Esc</b> to leave.</p> },
+    { target: '[data-tour="count"]', title: 'Number of processes',
+      body: <p>Choose from 1 to 10 processes. Typing a number adds blank rows or removes rows from the end. Adding a process below updates it for you.</p> },
+    { target: '[data-tour="algo"]', title: 'Pick an algorithm', before: () => changeAlgo('FCFS'),
+      body: <p>The required algorithms are <b>FCFS, SJF, SRTF and Priority</b>. The rest are bonus. The line below the menu explains how the algorithm picks the next process. We'll use FCFS.</p> },
+    { target: '.add-form', title: 'Add a process',
+      body: <p>Enter the <b>arrival time</b> (0 or more) and <b>burst time</b> (1 or more). <b>Priority</b> (1 or more) is required only for Priority scheduling, where a lower number means higher priority. Empty, negative, non-numeric or zero-burst values are rejected with a message.</p> },
+    { target: '.queue', title: 'Your process queue', before: loadSample,
+      body: <p>We loaded the sample: <b>P1</b> (0, 5, 2), <b>P2</b> (1, 3, 1), <b>P3</b> (2, 1, 3). Click <b>Edit</b> to change a row, <b>×</b> to remove it, or <b>Load sample</b> any time to get these back.</p> },
+    { target: '.queue .actions', title: 'Run or Reset',
+      body: <p><b>Run</b> checks every input first and turns bad cells red. <b>Reset</b> clears everything. Press Next and we'll press Run for you.</p> },
+    { target: '#output section:first-of-type', title: 'Gantt chart', before: () => runSimulation('FCFS', false),
+      body: <p>Each block shows which process has the CPU, with its start and end time. Gaps where no process has arrived yet appear as hatched <b>Idle</b> blocks. The line under the chart lists the order.</p> },
+    { target: '.gantt-controls', title: 'Watch it step by step',
+      body: <p><b>▶ Play</b> animates the schedule. <b>Step ›</b> and <b>‹ Back</b> move one block at a time, and <b>Show all</b> jumps to the end.</p> },
+    { target: '#output .export', title: 'Export',
+      body: <p>Download the results as a <b>CSV</b> file, or use <b>Print / PDF</b> for your documentation.</p> },
+    { target: '#output section:nth-of-type(2)', title: 'Results table',
+      body: <p><b>Completion</b> is when a process finishes. <b>Turnaround = Completion − Arrival</b> and <b>Waiting = Turnaround − Burst</b>. The averages are rounded to 2 decimals with the working shown. For this sample, FCFS gives <b>6.33</b> and <b>3.33</b>.</p> },
+    { target: '#output section:nth-of-type(3)', title: 'Compare algorithms',
+      body: <p>This runs the same input through every algorithm. The lowest average waiting time is highlighted. Click <b>Show</b> to view that algorithm's chart above.</p> },
+    { title: "You're ready!",
+      body: <p>Ties go to the earlier arrival, then the lower process number. In preemptive algorithms, a tie keeps the running process. Press <b>Reset</b> to start fresh, and open <b>How to use</b> any time to see this tour again.</p> },
+  ];
+
   const outcome = run?.outcomes[run.algo];
   const result = typeof outcome === 'object' ? outcome as Result : undefined;
   const info = run && algorithmInfo(run.algo);
@@ -121,8 +151,10 @@ export default function App() {
   return <div className="app">
     <header className="masthead"><div className="frame mast-inner">
       <span className="brand-mark" aria-hidden="true" />
-      <div><h1>CPU Scheduling Simulator</h1><p className="tagline">OSmosis · FCFS · SJF · SRTF · Priority · and more</p></div>
+      <div><h1>CPU Scheduling Simulator</h1><p className="team"><span className="team-label">Developed by</span> <span className="team-name">OSmosis</span></p></div>
+      <button type="button" className="tour-btn no-print" onClick={() => setTouring(true)}><span aria-hidden="true">?</span> How to use</button>
     </div></header>
+    {touring && <Tour steps={tourSteps} onClose={() => setTouring(false)} />}
 
     <main className="frame">
       <ProcessInput {...{ count, rows, algo, quantum, errors }}
@@ -156,10 +188,6 @@ export default function App() {
           <div className="panel-body"><Comparison outcomes={run.outcomes} selected={run.algo} quantum={run.quantum} onSelect={showAlgorithm} /></div>
         </section>
       </div>}
-
-      <footer>
-        <span>Ties: earlier arrival, then lower process number · Preemptive ties keep the running process · Lower priority number = higher priority</span>
-      </footer>
     </main>
   </div>;
 }

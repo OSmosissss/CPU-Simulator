@@ -77,12 +77,12 @@ export default function ProcessInput(props: Props) {
   return <section className="panel" aria-labelledby="setup-heading">
     <div className="panel-head">
       <h2 id="setup-heading">1 · Simulation setup</h2>
-      <button type="button" className="ghost" onClick={() => { props.onSample(); clearForm(); }}>Load sample</button>
+      <button type="button" className="ghost" data-tour="sample" onClick={() => { props.onSample(); clearForm(); }}>Load sample</button>
     </div>
 
     <div className="setup-grid">
       <div className="config">
-        <div className="field">
+        <div className="field" data-tour="count">
           <label htmlFor="count">Number of processes <span className="hint">(1–{MAX_PROCESSES})</span></label>
           <div className="stepper">
             <button type="button" aria-label="Fewer processes" disabled={rows.length <= 1}
@@ -94,7 +94,7 @@ export default function ProcessInput(props: Props) {
           </div>
         </div>
 
-        <div className="field">
+        <div className="field" data-tour="algo">
           <label htmlFor="algo">Scheduling algorithm</label>
           <select id="algo" value={algo} onChange={e => { props.onAlgo(e.target.value as Algo); setFormErrors([]); }}>
             <optgroup label="Required">
