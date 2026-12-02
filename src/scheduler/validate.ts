@@ -56,7 +56,8 @@ export function checkRow(row: RowInput, index: number, needsPriority: boolean): 
 /** Turns the form text into Process objects, or a list of clear error messages. */
 export function validateInput(count: string, rows: RowInput[], algo: Algo, quantum: string): ValidationResult {
   const errors: InputError[] = [];
-  if (count.trim() === '0') return { processes: [], errors: [{ row: null, field: 'count', message: 'No processes yet. Add at least 1 process.' }] };
+  // An empty queue gets a friendlier message. If the queue has rows, "0" falls through to the normal range error.
+  if (count.trim() === '0' && rows.length === 0) return { processes: [], errors: [{ row: null, field: 'count', message: 'No processes yet. Add at least 1 process.' }] };
   const countError = checkWholeNumber(count, 'Number of processes', MIN_PROCESSES, MAX_PROCESSES);
   if (countError) return { processes: [], errors: [{ row: null, field: 'count', message: countError }] };
 
