@@ -35,6 +35,7 @@ export default function ProcessInput(props: Props) {
   const [form, setForm] = useState<RowInput>({ arrival: '0', burst: '1', priority: '' });
   const [editing, setEditing] = useState<number | null>(null);
   const [formErrors, setFormErrors] = useState<InputError[]>([]);
+  const full = editing === null && rows.length >= MAX_PROCESSES; // queue is at the 10-process limit
   const runError = (row: number | null, field: string) => errors.some(e => e.row === row && e.field === field);
 
   function clearForm() {
@@ -113,7 +114,7 @@ export default function ProcessInput(props: Props) {
         </div>}
 
         <form className="add-form" noValidate onSubmit={e => { e.preventDefault(); save(); }}>
-          <h3>{editing === null ? `Add process P${rows.length + 1}` : `Editing P${editing + 1}`}</h3>
+          <h3>{editing !== null ? `Editing P${editing + 1}` : full ? 'Queue full' : `Add process P${rows.length + 1}`}</h3>
           <div className="input-trio">
             {FIELDS.map(f => <div key={f.field}>
               <label htmlFor={'form-' + f.field}>{f.label}{f.field === 'priority' &&
@@ -125,8 +126,9 @@ export default function ProcessInput(props: Props) {
             </div>)}
           </div>
           {formErrors.length > 0 && <ul className="form-errors" role="alert">{formErrors.map((e, i) => <li key={i}>{e.message}</li>)}</ul>}
+          {full && <p className="hint-line" role="status">Maximum of {MAX_PROCESSES} processes reached. Click <b>Edit</b> to change one, or × to remove one.</p>}
           <div className="form-actions">
-            <button type="submit" className="primary" disabled={editing === null && rows.length >= MAX_PROCESSES}>
+            <button type="submit" className="primary" disabled={full}>
               {editing === null ? '+ Add process' : 'Save changes'}</button>
             {editing !== null && <button type="button" onClick={clearForm}>Cancel</button>}
           </div>
