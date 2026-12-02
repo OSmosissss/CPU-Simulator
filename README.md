@@ -52,6 +52,8 @@ npm run dev   # start the dev server, then open the printed local address
 
 **New here?** Click **? How to use** in the top-right corner for a guided demo. It loads the sample, runs FCFS and points out each part of the page, with Next / Back (or the arrow keys) and Esc to leave.
 
+![The guided tour pointing at the Gantt chart](docs/tour.png)
+
 1. Add processes with the form on the left. Type the **Arrival time** (0 or more) and **Burst time** (1 or more), then press **+ Add process** or Enter. The process joins the **Process queue** on the right as P1, P2, and so on. **Priority** (1 or more) is optional except for the priority algorithms. **Load sample** fills in the example from the project instructions.
 2. Change a process with **Edit** (the form switches to **Save changes**) or remove it with **×**. Processes after a removed one move up one number. **Number of processes** (1–10) always matches the queue. Typing a larger number adds blank rows to fill in with **Edit**; typing a smaller one removes rows from the end.
 3. Choose an algorithm. For Round Robin, also enter a **Time quantum**.
@@ -64,6 +66,18 @@ npm run dev   # start the dev server, then open the printed local address
 7. **Reset** clears every input and result.
 
 ![Validation errors highlighted in the process queue](docs/validation.png)
+
+### Sample results
+
+The sample input from the instructions (P1 0/5/2, P2 1/3/1, P3 2/1/3) under each required algorithm, plus a run with idle time:
+
+| Algorithm | Avg turnaround | Avg waiting | Screenshot |
+| --- | --- | --- | --- |
+| FCFS | 6.33 | 3.33 | [docs/fcfs.png](docs/fcfs.png) |
+| SJF | 5.67 | 2.67 | [docs/sjf.png](docs/sjf.png) |
+| SRTF | 4.67 | 1.67 | [docs/srtf.png](docs/srtf.png) |
+| Priority (non-preemptive) | 6.33 | 3.33 | [docs/priority.png](docs/priority.png) |
+| FCFS with idle gaps (P1 2/3, P2 10/2) | 2.50 | 0.00 | [docs/idle.png](docs/idle.png) |
 
 ## Verify and build
 
