@@ -9,6 +9,7 @@ import ResultsTable from './components/ResultsTable';
 import Comparison, { type Outcomes } from './components/Comparison';
 import { download, resultsToCsv } from './components/exportCsv';
 import Tour, { type TourStep } from './components/Tour';
+import Logo from './components/Logo';
 import './App.css';
 
 /** Sample input from the project instructions. */
@@ -150,7 +151,7 @@ export default function App() {
 
   return <div className="app">
     <header className="masthead"><div className="frame mast-inner">
-      <span className="brand-mark" aria-hidden="true" />
+      <Logo />
       <div><h1>CPU Scheduling Simulator</h1><p className="team"><span className="team-label">Developed by</span> <span className="team-name">OSmosis</span></p></div>
       <button type="button" className="tour-btn no-print" onClick={() => setTouring(true)}><span aria-hidden="true">?</span> How to use</button>
     </div></header>
