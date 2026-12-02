@@ -2,7 +2,7 @@
 
 A web app that shows how an operating system schedules processes. Add 1 to 10 processes with their arrival time, burst time and priority, pick an algorithm, and press **Run**. The simulator draws the Gantt chart (including Idle blocks) and fills in a results table and averages rounded to 2 decimal places.
 
-**Live demo:** https://osmosissss.github.io/CPU-Simulator/
+**Live demo:** <https://osmosissss.github.io/CPU-Simulator/>
 
 ![FCFS run on the sample input: Gantt chart, results table, averages and algorithm comparison](docs/simulator.png)
 
@@ -39,7 +39,7 @@ Formulas: Turnaround = Completion − Arrival · Waiting = Turnaround − Burst 
 
 **No setup:** open `CPU-Simulator.html` (from `dist/` after a build, or from the release download) in any modern browser. It is a single file and works offline.
 
-**Online:** open https://osmosissss.github.io/CPU-Simulator/. Every push to `main` redeploys it through `.github/workflows/deploy.yml`.
+**Online:** open <https://osmosissss.github.io/CPU-Simulator/>. Every push to `main` redeploys it through `.github/workflows/deploy.yml`.
 
 **Development** (requires Node.js 24):
 
@@ -49,6 +49,8 @@ npm run dev   # start the dev server, then open the printed local address
 ```
 
 ## User guide
+
+**New here?** Click **? How to use** in the top-right corner for a guided demo. It loads the sample, runs FCFS and points out each part of the page, with Next / Back (or the arrow keys) and Esc to leave.
 
 1. Add processes with the form on the left. Type the **Arrival time** (0 or more) and **Burst time** (1 or more), then press **+ Add process** or Enter. The process joins the **Process queue** on the right as P1, P2, and so on. **Priority** (1 or more) is optional except for the priority algorithms. **Load sample** fills in the example from the project instructions.
 2. Change a process with **Edit** (the form switches to **Save changes**) or remove it with **×**. Processes after a removed one move up one number. **Number of processes** (1–10) always matches the queue. Typing a larger number adds blank rows to fill in with **Edit**; typing a smaller one removes rows from the end.
@@ -103,16 +105,23 @@ Adjacent blocks for the same process are merged into a single Gantt segment.
 
 ## Team
 
-| Member | Role |
-| --- | --- |
-| Gudmalin | Backend — core data structures, SJF |
-| Seno | Frontend — Gantt chart, CSS |
-| Mates | Group lead — Gantt chart, results table |
-| Loquellano | Backend — FCFS, Round Robin, Preemptive Priority, side-by-side comparison |
-| Costiniano | Preemptive logic & QA — user guide, testing |
-| Sagarino | Frontend — SRTF |
+| Member | Role | Responsibilities |
+| --- | --- | --- |
+| **Gudmalin** | Team lead · Backend | Core data structures, Shortest Job First (SJF) |
+| Mates | Frontend | Gantt chart, results table |
+| Seno | Frontend | Gantt chart, styling (CSS) |
+| Sagarino | Frontend | Shortest Remaining Time First (SRTF) |
+| Loquellano | Backend | FCFS, Round Robin, Preemptive Priority, side-by-side comparison |
+| Costiniano | Preemptive logic & QA | User guide, testing |
 
-**Tech stack:** React and TypeScript (UI), TypeScript (scheduling logic), Vite and Vitest (build and tests), Git and GitHub (version control).
+### Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React & TypeScript |
+| Scheduling logic | TypeScript |
+| Build & testing | Vite, Vitest |
+| Version control | Git + GitHub |
 
 ## Credits
 
