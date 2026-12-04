@@ -16,6 +16,15 @@ const STEP_MS = 700;
 export default function GanttChart({ timeline, compact = false }: Props) {
   const [shown, setShown] = useState(timeline.length);
   const [playing, setPlaying] = useState(false);
+
+  // A new run passes a new timeline. Reset playback so every block shows again;
+  // otherwise a run with more blocks than the last one (common in Round Robin) leaves the extra blocks blank.
+  const [prevTimeline, setPrevTimeline] = useState(timeline);
+  if (timeline !== prevTimeline) {
+    setPrevTimeline(timeline);
+    setShown(timeline.length);
+    setPlaying(false);
+  }
   const isPlaying = playing && shown < timeline.length;
 
   useEffect(() => {
