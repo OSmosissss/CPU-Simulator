@@ -120,6 +120,12 @@ export default function App() {
     updateRows(SAMPLE);
   }
 
+  /** Gives every process in the queue a random arrival and burst time from 1 to 20. Priorities are kept. */
+  function randomizeRows() {
+    const random = () => String(1 + Math.floor(Math.random() * 20));
+    updateRows(rows.map(row => ({ ...row, arrival: random(), burst: random() })));
+  }
+
   /** Comparison "Show" button: switch the main view to another algorithm already computed for this input. */
   function showAlgorithm(next: Algo) {
     setAlgo(next);
@@ -173,7 +179,7 @@ export default function App() {
       <ProcessInput {...{ count, rows, algo, quantum, errors }}
         onCount={changeCount} onSave={saveRow} onRemove={removeRow} onAlgo={changeAlgo}
         onQuantum={value => { setQuantum(value); setErrors(errors.filter(e => e.field !== 'quantum')); changed(); }}
-        onRun={() => runSimulation()} onReset={reset} onSample={loadSample} />
+        onRun={() => runSimulation()} onReset={reset} onSample={loadSample} onRandomize={randomizeRows} />
 
       {run && <div id="output">
         {stale && <p className="stale" role="status">Inputs changed since the last run. Press <b>Run</b> to update the results.</p>}

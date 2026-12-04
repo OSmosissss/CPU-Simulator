@@ -17,6 +17,7 @@ interface Props {
   onRun: () => void;
   onReset: () => void;
   onSample: () => void;
+  onRandomize: () => void; // random arrival and burst (1–20) for every process in the queue
 }
 
 const FIELDS: { field: keyof RowInput; label: string }[] = [
@@ -138,7 +139,11 @@ export default function ProcessInput(props: Props) {
       <div className="queue">
         <div className="subhead">
           <h3>Process queue <span className="count">{rows.length}</span></h3>
-          <button type="button" className="link" disabled={!rows.length} onClick={() => { props.onReset(); clearForm(); }}>Clear all</button>
+          <div className="subhead-actions">
+            <button type="button" className="link" disabled={!rows.length} title="Random arrival and burst time (1–20) for every process"
+              onClick={() => { props.onRandomize(); clearForm(); }}>Randomize</button>
+            <button type="button" className="link" disabled={!rows.length} onClick={() => { props.onReset(); clearForm(); }}>Clear all</button>
+          </div>
         </div>
 
         {rows.length ? <div className="scroll"><table className="queue-table">
